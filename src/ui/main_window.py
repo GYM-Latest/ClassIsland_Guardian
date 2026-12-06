@@ -66,9 +66,7 @@ def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
         if db.config.get("window_top_mode") != "none":
             window_manager.set_window_topmost(window)
 
-        log.info("启动主窗口")
         app.exec()
-        log.info("主窗口已关闭，开始垃圾清理")
     except Exception as e:
         log.error(f"启动主窗口失败，错误是：{e}")
     finally:
@@ -84,4 +82,3 @@ def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
             gc.collect()
         except Exception as e:
             log.warn(f"清理 QML 引擎失败：{e}")
-        log.info("清理完毕")
