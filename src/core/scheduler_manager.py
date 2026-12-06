@@ -1,4 +1,6 @@
 
+from datetime import datetime
+
 from apscheduler.events import EVENT_JOB_ERROR, JobExecutionEvent
 from apscheduler.schedulers.background import BackgroundScheduler
 
@@ -59,6 +61,7 @@ def init_tasks(_scheduler: BackgroundScheduler, _db: Database) -> None:
             tasks.check_update,
             "interval",
             hours=1,
+            next_run_time=datetime.now(),
             id="check_update",
             max_instances=1,
         )
@@ -79,6 +82,15 @@ def init_tasks(_scheduler: BackgroundScheduler, _db: Database) -> None:
             id="ui_tray",
             max_instances=1,
         )
+
+    # 定时维护任务
+    scheduler.add_job(
+        tasks.scheduled_maintenance,
+        "interval",
+        minutes=5,
+        id="scheduled_maintenance",
+        max_instances=1,
+    )
 
     # 全局快捷键任务
     scheduler.add_job(

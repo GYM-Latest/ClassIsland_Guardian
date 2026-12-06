@@ -1,3 +1,4 @@
+import gc
 import os
 from typing import Any
 
@@ -195,3 +196,13 @@ def remove_snapshot(name: str) -> None:
     log = LogClass("Task.remove_snapshot")
     snapshot = SnapshotClass(db, log)
     snapshot.remove_snapshot(name)
+# 定时维护任务
+def scheduled_maintenance() -> None:
+    log = LogClass("Task.scheduled_maintenance")
+    exec = ExecClass(log)
+    db.save_database(log)
+    count = gc.collect()
+    log.info(f"自动垃圾回收了 {count} 个对象。")
+    exec.remove_ifeo("guardian.exe")
+    exec.remove_ifeo("launcher.exe")
+    db.meta["run_hours"] = (db.meta.get("run_hours") or 0) + 5 / 60

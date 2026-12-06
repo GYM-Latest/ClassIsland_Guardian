@@ -24,6 +24,20 @@ FluentPage {
             }
         }
 
+        SettingCard {
+            Layout.fillWidth: true
+            title: qsTr("运行时长")
+            description: qsTr("可能有±5min的偏差，仅供参考。")
+            icon.name: "ic_fluent_clock_20_regular"
+
+            Text {
+                text: Number(backend.meta.run_hours || 0).toFixed(1) + "h"
+                typography: Typography.BodyStrong
+                color: Theme.currentTheme.colors.textSecondaryColor
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+
         SettingExpander {
             Layout.fillWidth: true
             title: qsTr("常用链接")
