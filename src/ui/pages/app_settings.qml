@@ -122,7 +122,7 @@ FluentPage {
         Layout.fillWidth: true
         icon.name: "ic_fluent_apps_20_regular"
         title: "启用托盘图标"
-        description: "在系统托盘中显示 Guardian 图标，点击可打开主窗口"
+        description: "在系统托盘中显示 Guardian 图标，点击可打开主窗口（修改需重启计算机后生效）"
 
         Switch {
             checked: backend.config.tray_icon
@@ -139,7 +139,7 @@ FluentPage {
         Layout.fillWidth: true
         icon.name: "ic_fluent_alert_20_regular"
         title: "启用通知"
-        description: "任务异常或更新可用时弹出通知"
+        description: "任务异常或更新可用时弹出通知（修改需重启计算机后生效）"
 
         Switch {
             checked: backend.config.notification
