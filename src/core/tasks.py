@@ -111,7 +111,7 @@ def monitor_classisland_process() -> None:
     from core.scheduler_manager import is_job_running
     log = LogClass("Task.monitor_classisland_process")
     process = ProcessClass(db, log)
-    snapshot = SnapshotClass(db, log)
+    snapshot = SnapshotClass(db, log, scheduler)
 
     # 查杀非目录进程
     if db.config.get("kill_non_install_ci"):
@@ -171,6 +171,8 @@ def tray() -> None:
     log = LogClass("Task.ui_tray")
     tray = TrayClass(log, db, scheduler)
     tray.start_tray()
+
+
 # 全局快捷键任务
 def hotkey() -> None:
     log = LogClass("Task.hotkey")
@@ -180,22 +182,23 @@ def hotkey() -> None:
 # 创建快照任务
 def create_snapshot(remark: str | None = None) -> None:
     log = LogClass("Task.create_snapshot")
-    snapshot = SnapshotClass(db, log)
+    snapshot = SnapshotClass(db, log, scheduler)
     snapshot.create_snapshot(remark)
 
 
 # 回滚快照任务
 def restore_snapshot(name: str) -> None:
     log = LogClass("Task.restore_snapshot")
-    snapshot = SnapshotClass(db, log)
+    snapshot = SnapshotClass(db, log, scheduler)
     snapshot.restore_snapshot(name)
 
 
 # 删除快照任务
 def remove_snapshot(name: str) -> None:
     log = LogClass("Task.remove_snapshot")
-    snapshot = SnapshotClass(db, log)
+    snapshot = SnapshotClass(db, log, scheduler)
     snapshot.remove_snapshot(name)
+
 # 定时维护任务
 def scheduled_maintenance() -> None:
     log = LogClass("Task.scheduled_maintenance")

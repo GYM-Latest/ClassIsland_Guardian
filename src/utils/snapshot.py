@@ -3,9 +3,10 @@
 
 import os
 import shutil
+import time
 import zipfile
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from utils.database import Database
 from utils.exec import ExecClass
@@ -14,9 +15,12 @@ from utils.process import ProcessClass
 
 
 class SnapshotClass:
-    def __init__(self, db: Database, log: LogClass) -> None:
+    def __init__(
+        self, db: Database, log: LogClass, scheduler: Any = None
+    ) -> None:
         self.db = db
         self.log = log
+        self.scheduler = scheduler
         self.exec = ExecClass(log)
         self.snapshot_path = os.path.join(self.exec.get_exe_path(), "data", "snapshot")
         self.recovery_snapshot_path = os.path.join(
@@ -102,6 +106,7 @@ class SnapshotClass:
             zip_name = f"snapshot_{timestamp}.zip"
 
         try:
+            start_time = time.perf_counter()
             snapshot_total = sum(
                 len(files) for _, _, files in os.walk(self.classisland_path)
             )
@@ -110,16 +115,34 @@ class SnapshotClass:
             self.db.state["snapshot_create_current"] = 0
             if os.path.exists(self.classisland_path):
                 os.makedirs(self.snapshot_path, exist_ok=True)
-                if not self._zip_dir(
-                    self.classisland_path, os.path.join(self.snapshot_path, zip_name)
-                ):
-                    return False
                 os.makedirs(self.recovery_snapshot_path, exist_ok=True)
-                if not self._zip_dir(
-                    self.classisland_path,
-                    os.path.join(self.recovery_snapshot_path, zip_name),
-                ):
+                snapshot_zip = os.path.join(self.snapshot_path, zip_name)
+                recovery_zip = os.path.join(self.recovery_snapshot_path, zip_name)
+
+                from core.scheduler_manager import is_job_running
+
+                self.scheduler.add_job(
+                    self._zip_dir,
+                    "date",
+                    args=[self.classisland_path, recovery_zip],
+                    id="snapshot_worker",
+                    executor="default",
+                    max_instances=2,
+                )
+
+                if not self._zip_dir(self.classisland_path, snapshot_zip):
                     return False
+
+                while is_job_running("snapshot_worker"):
+                    time.sleep(0.2)
+
+                if not os.path.exists(recovery_zip):
+                    self.log.error("recovery 副本未生成。")
+                    return False
+
+                self.log.info(
+                    f"快照创建完成，耗时 {time.perf_counter() - start_time:.1f} 秒。"
+                )
                 return zip_name
             else:
                 return False

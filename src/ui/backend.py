@@ -18,7 +18,7 @@ class UiBackend(QObject):
         self.scheduler = scheduler
         self.db = db
         self.log = log
-        self.snapshot = SnapshotClass(self.db, self.log)
+        self.snapshot = SnapshotClass(self.db, self.log, self.scheduler)
 
         # 定时重新抓取数据
         self.timer = QTimer()
@@ -115,8 +115,9 @@ class UiBackend(QObject):
         self.scheduler.add_job(
             check_update,
             "date",
-            id="check_update",
+            id="check_update_once",
             max_instances=1,
+            replace_existing=True,
         )
 
     @Slot()
@@ -129,6 +130,7 @@ class UiBackend(QObject):
             "date",
             id="update",
             max_instances=1,
+            replace_existing=True,
         )
 
     @Slot(result="QVariantList")
@@ -154,6 +156,7 @@ class UiBackend(QObject):
             args=[remark],
             id="create_snapshot",
             max_instances=1,
+            replace_existing=True,
         )
 
     @Slot(str)
@@ -169,6 +172,7 @@ class UiBackend(QObject):
             args=[name],
             id="fixing_classisland",
             max_instances=1,
+            replace_existing=True,
         )
 
     @Slot(str)
@@ -184,6 +188,7 @@ class UiBackend(QObject):
             args=[name],
             id="remove_snapshot",
             max_instances=1,
+            replace_existing=True,
         )
 
     def _wait_jobs_end(self, job_id: str) -> None:
