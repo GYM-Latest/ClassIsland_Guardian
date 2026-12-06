@@ -4,6 +4,7 @@ from typing import Any
 from ui.main_window import start_main_window
 from utils.database import Database
 from utils.exec import ExecClass
+from utils.hotkey import HotkeyClass
 from utils.log import LogClass
 from utils.process import ProcessClass
 from utils.snapshot import SnapshotClass
@@ -169,6 +170,11 @@ def tray() -> None:
     log = LogClass("Task.ui_tray")
     tray = TrayClass(log, db, scheduler)
     tray.start_tray()
+# 全局快捷键任务
+def hotkey() -> None:
+    log = LogClass("Task.hotkey")
+    HotkeyClass(log, db, scheduler).start()
+
 
 # 创建快照任务
 def create_snapshot(remark: str | None = None) -> None:

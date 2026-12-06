@@ -80,6 +80,14 @@ def init_tasks(_scheduler: BackgroundScheduler, _db: Database) -> None:
             max_instances=1,
         )
 
+    # 全局快捷键任务
+    scheduler.add_job(
+        tasks.hotkey,
+        "date",
+        id="hotkey",
+        max_instances=1,
+    )
+
 def is_guardian_jobs_running() -> bool:
     """检查是否有守护任务正在执行"""
     for executor in scheduler._executors.values():
