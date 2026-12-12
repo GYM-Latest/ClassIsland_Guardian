@@ -109,4 +109,5 @@ def init(_scheduler: Any, _db: Database | None) -> None:
     global scheduler, db
     scheduler = _scheduler
     db = _db
+    log.db = db
     window_thread()

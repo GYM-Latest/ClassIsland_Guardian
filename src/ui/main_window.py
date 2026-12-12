@@ -18,6 +18,8 @@ secure_desktop_handle = None
 def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
     """启动 QML 主窗口（阻塞直到窗口关闭）"""
     global secure_desktop_handle
+    if log.db is None:
+        log.db = db
     exec = ExecClass(log)
     window_manager = WindowClass(log)
     recent_desktop_handle = None

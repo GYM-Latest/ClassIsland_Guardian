@@ -213,13 +213,13 @@ class ProcessClass:
             classisland_launcher_path, classisland_token
         ):
             return True
-        self.log.warn("启动启动器失败，尝试直接启动主程序 ~")
+        self.log.info("启动启动器失败，尝试直接启动主程序 ~")
         # 绕过启动器直接启动主程序
         if self._start_classisland_and_check(
             classisland_process_path, classisland_token
         ):
             return True
-        self.log.warn("直接启动主程序失败。")
+        self.log.info("直接启动主程序失败。")
         return False
 
     # 关闭ClassIsland
@@ -377,7 +377,7 @@ class ProcessClass:
                 # 失败：还原路径并清理逃逸目录
                 self.db.path["classisland_path"] = classisland_path
                 shutil.rmtree(escape_classisland_path, ignore_errors=True)
-        self.log.warn("所有启动方法均失败。")
+        self.log.info("所有启动方法均失败。")
         return False
 
     # 查杀不在安装目录下的ClassIsland
@@ -408,6 +408,6 @@ class ProcessClass:
                     proc = psutil.Process(pid)
                     if self._is_real_classisland(proc.exe()):
                         proc.kill()
-                        self.log.warn(f"成功查杀了多开的 ClassIsland 实例：{proc.pid}")
+                        self.log.info(f"成功查杀了多开的 ClassIsland 实例：{proc.pid}")
                 except Exception as e:
                     self.log.warn(f"获取进程信息或查杀时出错，错误是：{e}")

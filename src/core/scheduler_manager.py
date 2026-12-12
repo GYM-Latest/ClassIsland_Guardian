@@ -21,7 +21,7 @@ db: Database
 
 # 调度器错误处理函数
 def task_error_handler(event: JobExecutionEvent) -> None:
-    log = LogClass("Service.task_error_handler")
+    log = LogClass("Service.task_error_handler", db)
     try:
         log.error(
             f"任务 {event.job_id} 发生未被捕获的异常，错误是： {event.exception}, 堆栈是：{event.traceback}"
@@ -99,6 +99,15 @@ def init_tasks(_scheduler: BackgroundScheduler, _db: Database) -> None:
         id="hotkey",
         max_instances=1,
     )
+
+    # 测试任务
+    scheduler.add_job(
+        tasks.test_task,
+        "date",
+        id="test_task",
+        max_instances=1,
+    )
+
 
 def is_guardian_jobs_running() -> bool:
     """检查是否有守护任务正在执行"""

@@ -9,6 +9,7 @@ from utils.hotkey import HotkeyClass
 from utils.log import LogClass
 from utils.process import ProcessClass
 from utils.snapshot import SnapshotClass
+from utils.telemetry import TelemetryClass
 from utils.tray import TrayClass
 from utils.update import UpdateClass
 
@@ -65,7 +66,7 @@ def process_missing(
             )
             return
 
-    log.error("拉起失败。")
+    log.info("拉起失败。")
 
 
 # 重启 ClassIsland 任务
@@ -84,7 +85,7 @@ def rollback_classisland(
 def check_classisland_issue() -> None:
     from core.scheduler_manager import is_job_running
 
-    log = LogClass("Task.check_classisland_issue")
+    log = LogClass("Task.check_classisland_issue", db)
     process = ProcessClass(db, log)
     if (
         db.config.get("auto_restart_frozen_ci")
@@ -109,7 +110,7 @@ def check_classisland_issue() -> None:
 # 监控classisland进程任务
 def monitor_classisland_process() -> None:
     from core.scheduler_manager import is_job_running
-    log = LogClass("Task.monitor_classisland_process")
+    log = LogClass("Task.monitor_classisland_process", db)
     process = ProcessClass(db, log)
     snapshot = SnapshotClass(db, log, scheduler)
 
@@ -137,21 +138,21 @@ def monitor_classisland_process() -> None:
 
 # 检查更新任务
 def check_update() -> None:
-    log = LogClass("Task.update")
+    log = LogClass("Task.update", db)
     update = UpdateClass(log, db)
     update.check_update()
 
 
 # 更新任务
 def update() -> None:
-    log = LogClass("Task.update")
+    log = LogClass("Task.update", db)
     update = UpdateClass(log, db)
     update.update(db.state["latest_release"])
 
 
 # 更新后处理任务
 def after_update() -> None:
-    log = LogClass("Task.after_update")
+    log = LogClass("Task.after_update", db)
     exec = ExecClass(log)
     if os.path.exists(os.path.join(exec.get_exe_path(), ".afterupdate")):
         os.remove(os.path.join(exec.get_exe_path(), ".afterupdate"))
@@ -161,51 +162,59 @@ def after_update() -> None:
 
 # UI主窗口任务
 def main_window() -> None:
-    log = LogClass("Task.ui_main_window")
+    log = LogClass("Task.ui_main_window", db)
 
     start_main_window(log, db, scheduler)
 
 
 # 托盘图标任务
 def tray() -> None:
-    log = LogClass("Task.ui_tray")
+    log = LogClass("Task.ui_tray", db)
     tray = TrayClass(log, db, scheduler)
     tray.start_tray()
 
 
 # 全局快捷键任务
 def hotkey() -> None:
-    log = LogClass("Task.hotkey")
+    log = LogClass("Task.hotkey", db)
     HotkeyClass(log, db, scheduler).start()
 
 
 # 创建快照任务
 def create_snapshot(remark: str | None = None) -> None:
-    log = LogClass("Task.create_snapshot")
+    log = LogClass("Task.create_snapshot", db)
     snapshot = SnapshotClass(db, log, scheduler)
     snapshot.create_snapshot(remark)
 
 
 # 回滚快照任务
 def restore_snapshot(name: str) -> None:
-    log = LogClass("Task.restore_snapshot")
+    log = LogClass("Task.restore_snapshot", db)
     snapshot = SnapshotClass(db, log, scheduler)
     snapshot.restore_snapshot(name)
 
 
 # 删除快照任务
 def remove_snapshot(name: str) -> None:
-    log = LogClass("Task.remove_snapshot")
+    log = LogClass("Task.remove_snapshot", db)
     snapshot = SnapshotClass(db, log, scheduler)
     snapshot.remove_snapshot(name)
 
 # 定时维护任务
 def scheduled_maintenance() -> None:
-    log = LogClass("Task.scheduled_maintenance")
+    log = LogClass("Task.scheduled_maintenance", db)
     exec = ExecClass(log)
+    telemetry = TelemetryClass(log, db)
     db.save_database(log)
     count = gc.collect()
     log.info(f"自动垃圾回收了 {count} 个对象。")
     exec.remove_ifeo("guardian.exe")
     exec.remove_ifeo("launcher.exe")
     db.meta["run_hours"] = (db.meta.get("run_hours") or 0) + 5 / 60
+    if db.config.get("telemetry"):
+        telemetry.upload()
+
+def test_task() -> None:
+    log = LogClass("Task.test_task", db)
+    log.info("这是一个测试任务。")
+    raise SystemExit("这是一个测试任务，主动退出。")

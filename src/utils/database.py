@@ -4,6 +4,7 @@
 import sqlite3
 import threading
 import time
+import uuid
 from typing import Any, Literal
 
 from utils.version import VERSION
@@ -109,6 +110,9 @@ class Database:
         self.config["notification"] = (
             str(self.config.get("notification")).lower() != "false"
         )
+        self.config["telemetry"] = (
+            str(self.config.get("telemetry")).lower() != "false"
+        )
         self.config["task_error_mode"] = (
             self.config.get("task_error_mode") or "silent_disable"
         )
@@ -124,7 +128,8 @@ class Database:
             time.localtime()
         )
         self.meta["run_hours"] = float(self.meta.get("run_hours") or 0)
-        self.meta["device_id"] = self.meta.get("device_id") or ""
+        self.meta["device_id"] = self.meta.get("device_id") or str(uuid.uuid4())
+        self.meta["uploaded_telemetry_count"] = int(self.meta.get("uploaded_telemetry_count") or 0)
 
     # 读取数据库，成功返回True，失败返回False
     def read_database(self, log: Any) -> bool:

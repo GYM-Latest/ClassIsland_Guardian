@@ -18,6 +18,8 @@ class UiBackend(QObject):
         self.scheduler = scheduler
         self.db = db
         self.log = log
+        if self.log.db is None:
+            self.log.db = db
         self.snapshot = SnapshotClass(self.db, self.log, self.scheduler)
 
         # 定时重新抓取数据

@@ -21,6 +21,7 @@ try:
     from utils.database import Database
     from utils.exec import ExecClass
     from utils.log import LogClass
+    from utils.telemetry import TelemetryClass
     from utils.version import CODENAME, VERSION
 
     import_error = None
@@ -38,6 +39,7 @@ hot_reboot_time: int = 0
 # 热重启竞态检测标识
 is_reboot: bool = False
 scheduler: Any
+db: Any = None
 
 
 # 检查并创建互斥锁
@@ -55,7 +57,7 @@ def prevent_multiple_instances() -> None:
 
 # 热重启函数
 def hot_reboot() -> None:
-    log = LogClass("Service.hot_reboot")
+    log = LogClass("Service.hot_reboot", db)
     exec = ExecClass(log)
     try:
         global is_reboot
@@ -79,7 +81,7 @@ def hot_reboot() -> None:
 # 守护进程主入口
 def main() -> None:
     try:
-        global scheduler, is_reboot
+        global scheduler, is_reboot, db
 
         # 导入失败直接退出，这里后续可以弹窗
         if import_error:
@@ -99,6 +101,7 @@ def main() -> None:
 
         # 初始化数据库
         db = Database(os.path.join(exec.get_exe_path(), "data", "config.db"))
+        log.db = db
         if not db.read_database(log) and os.path.exists(
             os.path.join(exec.get_exe_path(), "data", "guardian_config.db")
         ):
@@ -128,6 +131,10 @@ def main() -> None:
         # 注册守护任务
         core.scheduler_manager.init_tasks(scheduler, db)
         scheduler.start()
+        # 初始化遥测SDK
+        telemetry = TelemetryClass(log, db)
+        telemetry.initialize()
+
         # 运行 Service.app_exit()
         core.exit_app.init(scheduler, db)
 
