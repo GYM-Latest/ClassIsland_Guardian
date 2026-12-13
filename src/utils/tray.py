@@ -7,6 +7,7 @@ from typing import Any
 from lightpytray import LightPyTray
 
 from utils.database import Database
+from utils.exec import ExecClass
 from utils.log import LogClass
 
 
@@ -16,16 +17,20 @@ class TrayClass:
     def __init__(self, log: LogClass, db: Database, scheduler: Any) -> None:
         self.log = log
         self.db = db
+        self.exec = ExecClass(log, db)
         self.scheduler = scheduler
         self.tray: LightPyTray | None = None
 
     def start_tray(self) -> None:
         """创建并运行托盘图标（阻塞直到托盘退出）。"""
         # 打包时得改
-        ROOT_DIR = os.path.dirname(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        )
-        icon_path = os.path.join(ROOT_DIR, "icon", "icon.ico")
+        if self.db.config.get("debug_mode"):
+            ROOT_DIR = os.path.dirname(
+                os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            )
+            icon_path = os.path.join(ROOT_DIR, "icon", "icon.ico")
+        else:
+            icon_path = os.path.join(self.exec.get_exe_dir(), "icon.ico")
 
         def on_left_click() -> None:
             self.log.info("托盘图标被左键单击！")

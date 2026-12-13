@@ -214,7 +214,7 @@ FluentPage {
 
     SettingCard {
         Layout.fillWidth: true
-        icon.name: "ic_fluent_alert_20_regular"
+        icon.name: "ic_fluent_pulse_20_regular"
         title: "启用遥测"
         description: "上传匿名的使用情况与错误报告，以帮助开发者改进软件，这些数据不包含您的隐私信息。"
 

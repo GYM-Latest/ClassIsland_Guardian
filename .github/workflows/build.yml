@@ -22,26 +22,32 @@ jobs:
         runs-on: windows-2022
         steps:
             - name: Checkout Code
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: Setup Python
-              uses: actions/setup-python@v5
+              uses: actions/setup-python@v7
               with:
                   python-version: '3.12'
             
             - name: Install dependencies
-              run: pip install pyinstaller && pip install -r src\requirements.txt
+              run: pip install nuitka==4.4.3 zstandard && pip install -r src\requirements.txt
 
             - name: Build Python Executable
+              shell: pwsh
               run: |
-                pyinstaller --distpath temp -w -F -n guardian --copy-metadata apscheduler --hidden-import apscheduler.triggers.interval --hidden-import apscheduler.triggers.date --hidden-import apscheduler.executors.pool --hidden-import apscheduler.jobstores.memory --hidden-import tzlocal --icon icon\icon.ico src\guardian.py
-                pyinstaller --distpath temp -F --copy-metadata readchar -n config --icon icon\icon.ico src\config.py
-                pyinstaller --distpath temp -F --copy-metadata readchar -n uninstall --icon icon\icon.ico src\uninstall.py
-                pyinstaller --distpath temp -F -n setup --icon icon\icon.ico src\setup.py
-                pyinstaller --distpath temp -F -n recovery --icon icon\icon.ico src\recovery.py
+                $env:PYTHONPATH = Join-Path $PWD "src"
+                New-Item -ItemType Directory -Force -Path temp | Out-Null
+                python -c "from PySide6.scripts.pyside_tool import rcc; rcc()" src\ui\ui.qrc -o src\ui\resources_rc.py
+                python -m nuitka --mode=onefile --msvc=latest --assume-yes-for-downloads --enable-plugin=pyside6 --windows-console-mode=disable --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=guardian.exe --include-package=ui --include-package=core --include-package=utils --include-package=RinUI --include-package-data=RinUI --include-module=PySide6.QtQml --include-module=PySide6.QtQuick --include-module=PySide6.QtQuickControls2 --include-qt-plugins=platforms,imageformats,styles,qml --include-module=apscheduler.triggers.interval --include-module=apscheduler.triggers.date --include-module=apscheduler.executors.pool --include-module=apscheduler.jobstores.memory --include-distribution-metadata=APScheduler src\guardian.py
+                python -m nuitka --mode=onefile --msvc=latest --assume-yes-for-downloads --enable-plugin=pyside6 --windows-console-mode=force --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=setup.exe --nofollow-import-to=RinUI --include-package=ui --include-package=core --include-package=utils src\install.py
+                python -m nuitka --mode=onefile --msvc=latest --assume-yes-for-downloads --windows-console-mode=force --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=uninstall.exe --include-package=utils src\uninstall.py
+                python -m nuitka --mode=onefile --msvc=latest --assume-yes-for-downloads --windows-console-mode=force --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=recovery.exe --include-package=utils src\recovery.py
+                foreach ($exe in @("guardian.exe", "setup.exe", "uninstall.exe", "recovery.exe")) {
+                  if (-not (Test-Path "temp\$exe")) { throw "缺少 temp\$exe" }
+                }
 
             - name: Add MSBuild to PATH
-              uses: microsoft/setup-msbuild@v2
+              uses: microsoft/setup-msbuild@v3
             
             - name: Build drivers Executable
               run: msbuild drivers\drivers.slnx /p:Configuration=Release /p:Platform=x64
@@ -51,7 +57,7 @@ jobs:
             
             - name: Cache recovery base
               id: cache-base
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: temp\base.wim
                   key: recovery-base-1
@@ -89,7 +95,7 @@ jobs:
                 mkdir app\appdata
                 mkdir app\recovery
                 copy /y temp\guardian.exe app\appdata\guardian.exe
-                copy /y temp\config.exe app\appdata\config.exe
+                copy /y icon\icon.ico app\appdata\icon.ico
                 copy /y temp\uninstall.exe app\appdata\uninstall.exe
                 copy /y temp\setup.exe app\setup.exe
                 copy /y temp\recovery.wim app\recovery\recovery.wim
@@ -98,7 +104,7 @@ jobs:
               shell: cmd
 
             - name: Upload Build Artifact
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v7
               with:
                   name: build-artifact
                   path: app
@@ -110,10 +116,10 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout Code
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: Download Build Artifact
-              uses: actions/download-artifact@v4
+              uses: actions/download-artifact@v8
               with:
                   name: build-artifact
                   path: app

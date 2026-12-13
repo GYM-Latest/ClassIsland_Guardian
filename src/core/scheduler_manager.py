@@ -100,13 +100,6 @@ def init_tasks(_scheduler: BackgroundScheduler, _db: Database) -> None:
         max_instances=1,
     )
 
-    # 测试任务
-    scheduler.add_job(
-        tasks.test_task,
-        "date",
-        id="test_task",
-        max_instances=1,
-    )
 
 
 def is_guardian_jobs_running() -> bool:

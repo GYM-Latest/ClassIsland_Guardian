@@ -38,6 +38,20 @@ FluentPage {
             }
         }
 
+        SettingCard {
+            Layout.fillWidth: true
+            title: qsTr("遥测统计")
+            description: qsTr("已上传的遥测数据总量，单位为条。")
+            icon.name: "ic_fluent_pulse_20_regular"
+
+            Text {
+                text: Number(backend.meta.telemetry_count || 0)
+                typography: Typography.BodyStrong
+                color: Theme.currentTheme.colors.textSecondaryColor
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+
         SettingExpander {
             Layout.fillWidth: true
             title: qsTr("常用链接")

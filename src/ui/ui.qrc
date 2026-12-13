@@ -1,0 +1,12 @@
+<RCC>
+  <qresource prefix="/ui">
+    <file alias="main_window.qml">main_window.qml</file>
+    <file alias="components/ClickableCard.qml">components/ClickableCard.qml</file>
+    <file alias="pages/about.qml">pages/about.qml</file>
+    <file alias="pages/app_settings.qml">pages/app_settings.qml</file>
+    <file alias="pages/dashboard.qml">pages/dashboard.qml</file>
+    <file alias="pages/protect_settings.qml">pages/protect_settings.qml</file>
+    <file alias="pages/snapshot.qml">pages/snapshot.qml</file>
+    <file alias="pages/update.qml">pages/update.qml</file>
+  </qresource>
+</RCC>

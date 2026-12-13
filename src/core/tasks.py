@@ -213,8 +213,3 @@ def scheduled_maintenance() -> None:
     db.meta["run_hours"] = (db.meta.get("run_hours") or 0) + 5 / 60
     if db.config.get("telemetry"):
         telemetry.upload()
-
-def test_task() -> None:
-    log = LogClass("Task.test_task", db)
-    log.info("这是一个测试任务。")
-    raise SystemExit("这是一个测试任务，主动退出。")

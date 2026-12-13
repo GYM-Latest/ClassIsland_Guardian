@@ -5,8 +5,8 @@ import sys
 from typing import Any
 
 from ui.backend import UiBackend
+from ui.qml_loader import cleanup_qml, materialize_qml
 from utils.database import Database
-from utils.exec import ExecClass
 from utils.log import LogClass
 from utils.window import WindowClass
 
@@ -20,7 +20,7 @@ def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
     global secure_desktop_handle
     if log.db is None:
         log.db = db
-    exec = ExecClass(log)
+    qml_dir: str | None = None
     window_manager = WindowClass(log)
     recent_desktop_handle = None
 
@@ -61,7 +61,8 @@ def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
         window = RinUIWindow(shared_engine=False)
         backend = UiBackend(scheduler, db, log)
         window.engine.rootContext().setContextProperty("backend", backend)
-        qml_path = os.path.join(exec.get_exe_path(), "ui", "main_window.qml")
+        qml_dir = materialize_qml()
+        qml_path = os.path.join(qml_dir, "ui", "main_window.qml")
         window.load(qml_path)
 
         # 根据配置决定是否置顶
@@ -84,3 +85,4 @@ def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
             gc.collect()
         except Exception as e:
             log.warn(f"清理 QML 引擎失败：{e}")
+        cleanup_qml(qml_dir)
