@@ -171,7 +171,7 @@ class ProcessClass:
 
     # 启动指定文件，并检查Classisland是否已启动成功
     def _start_classisland_and_check(self, path: str, token: PyHANDLE) -> bool:
-        if self.db.config.get("debug_mode"):
+        if self.db.config.get("debug_mode")  or True: # 极早期测试版
             self.exec.start_without_token(path)
         else:
             self.exec.start(path, token)
@@ -192,14 +192,15 @@ class ProcessClass:
             classisland_path, classisland_launcher_name
         )
         classisland_process_name = self.db.path.get("classisland_process_name")
-        classisland_token = self._get_launch_classisland_token()
+        # classisland_token = self._get_launch_classisland_token()
+        classisland_token = None  # 极早期测试版，暂时不使用token
         if (
-            not (self._get_classisland_app_path(classisland_path))
-            or (not classisland_token
-            and not self.db.config.get("debug_mode"))
-        ):
-            # 找不到可用版本或token获取失败不尝试启动，调试模式例外
-            return False
+             not (self._get_classisland_app_path(classisland_path))):
+        #     or (not classisland_token
+        #     and not self.db.config.get("debug_mode"))
+        # ):
+        #     # 找不到可用版本或token获取失败不尝试启动，调试模式例外
+             return False
         classisland_process_path = os.path.join(
             self._get_classisland_app_path(classisland_path), classisland_process_name
         )
@@ -296,14 +297,15 @@ class ProcessClass:
         classisland_path = self.db.path.get("classisland_path")
         classisland_process_name = self.db.path.get("classisland_process_name")
         classisland_process_dir = self._get_classisland_app_path(classisland_path)
-        classisland_token = self._get_launch_classisland_token()
+        # classisland_token = self._get_launch_classisland_token()
+        classisland_token = None
         if (
-            not (self._get_classisland_app_path(classisland_path))
-            or (not classisland_token
-            and not self.db.config.get("debug_mode"))
-        ):
-            # 找不到可用版本或token获取失败不尝试启动，调试模式例外
-            return False
+             not (self._get_classisland_app_path(classisland_path))):
+        #     or (not classisland_token
+        #     and not self.db.config.get("debug_mode"))
+        # ):
+        #     # 找不到可用版本或token获取失败不尝试启动，调试模式例外
+             return False
 
         self._cleanup_old_escape_dirs()
 
