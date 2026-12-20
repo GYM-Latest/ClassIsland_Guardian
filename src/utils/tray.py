@@ -17,7 +17,7 @@ class TrayClass:
     def __init__(self, log: LogClass, db: Database, scheduler: Any) -> None:
         self.log = log
         self.db = db
-        self.exec = ExecClass(log, db)
+        self.exec = ExecClass(log)
         self.scheduler = scheduler
         self.tray: LightPyTray | None = None
 
@@ -30,7 +30,7 @@ class TrayClass:
             )
             icon_path = os.path.join(ROOT_DIR, "icon", "icon.ico")
         else:
-            icon_path = os.path.join(self.exec.get_exe_dir(), "icon.ico")
+            icon_path = os.path.join(self.exec.get_exe_path(), "icon.ico")
 
         def on_left_click() -> None:
             self.log.info("托盘图标被左键单击！")

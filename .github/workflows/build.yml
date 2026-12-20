@@ -37,12 +37,12 @@ jobs:
               run: |
                 $env:PYTHONPATH = Join-Path $PWD "src"
                 New-Item -ItemType Directory -Force -Path temp | Out-Null
-                python -c "from PySide6.scripts.pyside_tool import rcc; rcc()" src\ui\ui.qrc -o src\ui\resources_rc.py
-                python -m nuitka --mode=onefile --msvc=latest --assume-yes-for-downloads --enable-plugin=pyside6 --windows-console-mode=disable --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=guardian.exe --include-package=ui --include-package=core --include-package=utils --include-package=RinUI --include-package-data=RinUI --include-module=PySide6.QtQml --include-module=PySide6.QtQuick --include-module=PySide6.QtQuickControls2 --include-qt-plugins=platforms,imageformats,styles,qml --include-module=apscheduler.triggers.interval --include-module=apscheduler.triggers.date --include-module=apscheduler.executors.pool --include-module=apscheduler.jobstores.memory --include-distribution-metadata=APScheduler src\guardian.py
+                python -m nuitka --mode=standalone --msvc=latest --assume-yes-for-downloads --enable-plugin=pyside6 --windows-console-mode=disable --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=guardian.exe --include-package=ui --include-package=core --include-package=utils --include-package=RinUI --include-package-data=RinUI --include-module=PySide6.QtQml --include-module=PySide6.QtQuick --include-module=PySide6.QtQuickControls2 --include-qt-plugins=platforms,imageformats,styles,qml --include-module=apscheduler.triggers.interval --include-module=apscheduler.triggers.date --include-module=apscheduler.executors.pool --include-module=apscheduler.jobstores.memory --include-distribution-metadata=APScheduler src\guardian.py
                 python -m nuitka --mode=onefile --msvc=latest --assume-yes-for-downloads --enable-plugin=pyside6 --windows-console-mode=force --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=setup.exe --nofollow-import-to=RinUI --include-package=ui --include-package=core --include-package=utils src\install.py
                 python -m nuitka --mode=onefile --msvc=latest --assume-yes-for-downloads --windows-console-mode=force --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=uninstall.exe --include-package=utils src\uninstall.py
                 python -m nuitka --mode=onefile --msvc=latest --assume-yes-for-downloads --windows-console-mode=force --windows-icon-from-ico=icon\icon.ico --output-dir=temp --output-filename=recovery.exe --include-package=utils src\recovery.py
-                foreach ($exe in @("guardian.exe", "setup.exe", "uninstall.exe", "recovery.exe")) {
+                if (-not (Test-Path "temp\guardian.dist\guardian.exe")) { throw "缺少 temp\guardian.dist\guardian.exe" }
+                foreach ($exe in @("setup.exe", "uninstall.exe", "recovery.exe")) {
                   if (-not (Test-Path "temp\$exe")) { throw "缺少 temp\$exe" }
                 }
 
@@ -94,13 +94,20 @@ jobs:
                 mkdir app\drivers
                 mkdir app\appdata
                 mkdir app\recovery
-                copy /y temp\guardian.exe app\appdata\guardian.exe
+                xcopy /E /I /Y /Q temp\guardian.dist app\appdata\
                 copy /y icon\icon.ico app\appdata\icon.ico
                 copy /y temp\uninstall.exe app\appdata\uninstall.exe
                 copy /y temp\setup.exe app\setup.exe
                 copy /y temp\recovery.wim app\recovery\recovery.wim
                 copy /y drivers\x64\Release\*.sys app\drivers\
                 copy /y launcher\bin\Release\launcher.exe app\appdata\launcher.exe
+                copy /y src\ui\main_window.qml app\appdata\main_window.qml
+                if not exist app\appdata\pages mkdir app\appdata\pages
+                if not exist app\appdata\components mkdir app\appdata\components
+                copy /y src\ui\pages\*.qml app\appdata\pages\
+                copy /y src\ui\components\*.qml app\appdata\components\
+                if not exist app\appdata\guardian.exe exit /b 1
+                if not exist app\appdata\main_window.qml exit /b 1
               shell: cmd
 
             - name: Upload Build Artifact

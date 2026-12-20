@@ -23,11 +23,15 @@ class ExecClass:
     # 获取当前运行目录
     def get_exe_path(self) -> str:
         "返回当前程序运行的目录。"
-        if getattr(sys, "frozen", False) or "__compiled__" in globals():
+        compiled = globals().get("__compiled__")
+        if compiled is not None:
+            if getattr(compiled, "onefile", False):
+                return os.path.abspath(compiled.containing_dir)
+            if getattr(compiled, "standalone", False):
+                return os.path.abspath(compiled.python_runtime_dir)
+        if getattr(sys, "frozen", False):
             return os.path.dirname(os.path.abspath(sys.executable))
-        else:
-            return os.path.dirname(os.path.abspath(sys.argv[0]))
-
+        return os.path.dirname(os.path.abspath(sys.argv[0]))
     # 获取当前程序进程名
     def get_exe_name(self) -> str:
         "返回当前程序进程名。"
@@ -229,3 +233,25 @@ class ExecClass:
         except Exception as e:
             print(f"移除失败，错误是：{e}")
             return False
+
+    def delete_key_tree(self, root: int, sub_key: str) -> bool:
+        """递归删除注册表键（含子键和值）。成功返回 True，键不存在返回 False。"""
+        try:
+            key = winreg.OpenKey(root, sub_key, 0, winreg.KEY_READ)
+        except FileNotFoundError:
+            return False
+        subkeys = []
+        try:
+            i = 0
+            while True:
+                try:
+                    subkeys.append(winreg.EnumKey(key, i))
+                    i += 1
+                except OSError:
+                    break
+        finally:
+            winreg.CloseKey(key)
+        for child in subkeys:
+            self.delete_key_tree(root, f"{sub_key}\\{child}")
+        winreg.DeleteKey(root, sub_key)
+        return True

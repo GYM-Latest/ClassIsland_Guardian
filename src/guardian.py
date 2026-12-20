@@ -144,12 +144,16 @@ def main() -> None:
             log.error(f"发生无法处理的错误：{e}")
             log.error("触发热重启 ~")
         except:
-            logfile = os.path.join(
-                os.path.dirname(sys.executable)
-                if getattr(sys, "frozen", False)
-                else os.path.dirname(__file__),
-                "guardian.log",
-            )
+            compiled = globals().get("__compiled__")
+            if compiled is not None and getattr(compiled, "onefile", False):
+                exe_dir = compiled.containing_dir
+            else:
+                exe_dir = (
+                    os.path.dirname(sys.executable)
+                    if getattr(sys, "frozen", False)
+                    else os.path.dirname(__file__)
+                )
+            logfile = os.path.join(exe_dir, "guardian.log")
             with open(logfile, "a") as f:
                 f.write(f"{datetime.now()}: {e}\n")
         # 尝试热重启，避免程序崩溃

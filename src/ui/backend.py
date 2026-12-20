@@ -10,29 +10,7 @@ from utils.exec import ExecClass
 from utils.log import LogClass
 from utils.process import ProcessClass
 from utils.snapshot import SnapshotClass
-
-
-def _delete_key_tree(root: int, sub_key: str) -> bool:
-    """递归删除注册表键（含子键和值）。成功返回 True，键不存在返回 False。"""
-    try:
-        key = winreg.OpenKey(root, sub_key, 0, winreg.KEY_READ)
-    except FileNotFoundError:
-        return False
-    subkeys = []
-    try:
-        i = 0
-        while True:
-            try:
-                subkeys.append(winreg.EnumKey(key, i))
-                i += 1
-            except OSError:
-                break
-    finally:
-        winreg.CloseKey(key)
-    for child in subkeys:
-        _delete_key_tree(root, f"{sub_key}\\{child}")
-    winreg.DeleteKey(root, sub_key)
-    return True
+from utils.exec import ExecClass
 
 
 class UiBackend(QObject):
@@ -48,6 +26,7 @@ class UiBackend(QObject):
         if self.log.db is None:
             self.log.db = db
         self.snapshot = SnapshotClass(self.db, self.log, self.scheduler)
+        self.exec = ExecClass(self.log)
 
         # 定时重新抓取数据
         self.timer = QTimer()
@@ -124,12 +103,11 @@ class UiBackend(QObject):
 
     @Slot()
     def uninstall(self) -> None:
-        """准备卸载：停止保护任务，交给后台任务删除服务并注册自动卸载。"""
         self.log.info("用户UI请求卸载 ClassIsland Guardian。")
         try:
             for service in ("launcher", "file", "process", "registry"):
                 try:
-                    deleted = _delete_key_tree(
+                    deleted = self.exec.delete_key_tree(
                         winreg.HKEY_LOCAL_MACHINE,
                         f"SYSTEM\\CurrentControlSet\\Services\\{service}",
                     )
@@ -139,7 +117,7 @@ class UiBackend(QObject):
                 if deleted:
                     self.log.info(f"{service} 服务已删除。")
 
-            exe_path = ExecClass(self.log).get_exe_path()
+            exe_path = self.exec.get_exe_path()
             with open(os.path.join(exe_path, ".uninstall"), "w") as f:
                 f.write("")
 

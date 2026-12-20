@@ -16,11 +16,15 @@ class LogClass:
         self.db = db
         def get_exe_path() -> str:
             "返回当前程序运行的目录。"
-            if getattr(sys, "frozen", False) or "__compiled__" in globals():
+            compiled = globals().get("__compiled__")
+            if compiled is not None:
+                if getattr(compiled, "onefile", False):
+                    return os.path.abspath(compiled.containing_dir)
+                if getattr(compiled, "standalone", False):
+                    return os.path.abspath(compiled.python_runtime_dir)
+            if getattr(sys, "frozen", False):
                 return os.path.dirname(os.path.abspath(sys.executable))
-            else:
-                return os.path.dirname(os.path.abspath(sys.argv[0]))
-
+            return os.path.dirname(os.path.abspath(sys.argv[0]))
         self.logfile = os.path.join(
             get_exe_path(),
             "data",

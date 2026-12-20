@@ -5,10 +5,10 @@ import sys
 from typing import Any
 
 from ui.backend import UiBackend
-from ui.qml_loader import cleanup_qml, materialize_qml
 from utils.database import Database
 from utils.log import LogClass
 from utils.window import WindowClass
+from utils.exec import ExecClass
 
 backend: UiBackend | None = None
 
@@ -18,9 +18,9 @@ secure_desktop_handle = None
 def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
     """启动 QML 主窗口（阻塞直到窗口关闭）"""
     global secure_desktop_handle
+    exec = ExecClass(log)
     if log.db is None:
         log.db = db
-    qml_dir: str | None = None
     window_manager = WindowClass(log)
     recent_desktop_handle = None
 
@@ -61,9 +61,11 @@ def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
         window = RinUIWindow(shared_engine=False)
         backend = UiBackend(scheduler, db, log)
         window.engine.rootContext().setContextProperty("backend", backend)
-        qml_dir = materialize_qml()
-        qml_path = os.path.join(qml_dir, "ui", "main_window.qml")
-        window.load(qml_path)
+        if db.config.get("debug_mode"):
+            qml_file_path = os.path.join(exec.get_exe_path(), "ui", "main_window.qml")
+        else:
+            qml_file_path = os.path.join(exec.get_exe_path(), "main_window.qml")
+        window.load(qml_file_path)
 
         # 根据配置决定是否置顶
         if db.config.get("window_top_mode") != "none":
@@ -85,4 +87,3 @@ def start_main_window(log: LogClass, db: Database, scheduler: Any) -> None:
             gc.collect()
         except Exception as e:
             log.warn(f"清理 QML 引擎失败：{e}")
-        cleanup_qml(qml_dir)
