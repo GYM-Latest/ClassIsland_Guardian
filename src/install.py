@@ -393,3 +393,6 @@ def main():
         config()
 
     install()
+
+if __name__ == "__main__":
+    main()
